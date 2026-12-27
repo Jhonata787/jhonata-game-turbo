@@ -15,18 +15,34 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - run: mkdir -p out && javac -encoding UTF-8 -d out app/src/main/java/br/com/jhonata/gameturbo/Logic.java tests/LogicTest.java && java -cp out LogicTest
-      - run: gradle :app:compileReleaseJavaWithJavac :app:processReleaseResources --no-daemon
+      - name: Tem chave?
+        id: chave
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: echo "ok=$([ -n "$KEYSTORE_B64" ] && echo sim || echo nao)" >> "$GITHUB_OUTPUT"
+      - name: APK de teste (sem chave fixa)
+        if: steps.chave.outputs.ok == 'nao'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gradle :app:assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk JhonataGameTurbo-teste.apk
+          gh release delete teste --yes --cleanup-tag || true
+          gh release create teste JhonataGameTurbo-teste.apk --title "APK de teste" --prerelease
       - name: Chave de assinatura
+        if: steps.chave.outputs.ok == 'sim'
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
           test -n "$KEYSTORE_B64" || { echo "Falta o secret KEYSTORE_B64"; exit 1; }
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/jgt.p12"
       - run: gradle :app:assembleRelease --no-daemon
+        if: steps.chave.outputs.ok == 'sim'
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/jgt.p12
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       - name: Publicar release
+        if: steps.chave.outputs.ok == 'sim'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
