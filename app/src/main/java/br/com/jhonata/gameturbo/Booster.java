@@ -33,8 +33,10 @@ final class Booster {
         if (x.volume >= 0) {
             AudioManager a = c.getSystemService(AudioManager.class);
             e.putInt("old_vol", a.getStreamVolume(AudioManager.STREAM_MUSIC));
-            a.setStreamVolume(AudioManager.STREAM_MUSIC, a.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * x.volume / 100, 0);
-            r.append(" · Volume ").append(x.volume).append('%');
+            try {
+                a.setStreamVolume(AudioManager.STREAM_MUSIC, a.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * x.volume / 100, 0);
+                r.append(" · Volume ").append(x.volume).append('%');
+            } catch (SecurityException ex) { r.append(" · Volume bloqueado pelo sistema"); }
         }
         e.apply();
         return r.toString();

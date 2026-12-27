@@ -27,7 +27,7 @@ public class CapaActivity extends Ui.Screen {
                 pos[i][k] = Store.p(c).getFloat("hud" + style + "_" + i + "_" + k, pos[i][k]);
         }
         @Override protected void onDraw(Canvas c) {
-            c.drawColor(0xFF101020);
+            c.drawColor(Ui.BG);
             p.setTextAlign(Paint.Align.CENTER); p.setTextSize(Ui.dp(getContext(), 9));
             for (int i = 0; i < N.length; i++) {
                 float r = Ui.dp(getContext(), i == 0 ? 8 + fire / 4f : 18);
@@ -57,15 +57,16 @@ public class CapaActivity extends Ui.Screen {
         }
     }
 
+    @Override String subtitle() { return "Sensibilidade, HUD e treino. Nada altera o jogo."; }
+
     void build() {
-        for (int i = 0; i < 3; i++) {
-            int s = i;
-            body.addView(Ui.button(this, (s == style ? "● " : "") + Logic.STYLES[i], () -> { style = s; redraw(); }));
-        }
+        Ui.segmented(body, Logic.STYLES, style, i -> { style = i; redraw(); });
         String key = "capa" + style + "_";
+
+        Ui.section(body, "Sensibilidade");
         LinearLayout c = Ui.card(body);
-        c.addView(Ui.text(this, Logic.advice(style), 14, Color.WHITE));
-        c.addView(Ui.text(this, "Sensibilidade: pontos de partida, não valores oficiais. Copie para o jogo e ajuste.", 12, Color.LTGRAY));
+        c.addView(Ui.text(this, Logic.advice(style), 12, Ui.TEXT));
+        c.addView(Ui.text(this, "Pontos de partida, não valores oficiais. Copie para o jogo e ajuste.", 11, Ui.MUTED));
         int[] sens = Logic.sensitivity(style);
         for (int i = 0; i < sens.length; i++) {
             int k = i;
@@ -74,7 +75,7 @@ public class CapaActivity extends Ui.Screen {
         }
         int[] fire = {Store.p(this).getInt(key + "fire", Logic.fireButtonPercent(style))};
         Ui.slider(c, "Botão de tiro %", 20, 100, fire[0], v -> { fire[0] = v; Store.p(this).edit().putInt(key + "fire", v).apply(); });
-        c.addView(Ui.button(this, "Salvar no Meu Perfil de Capa", () -> {
+        c.addView(Ui.button(this, "SALVAR NO PERFIL DE CAPA", R.drawable.ic_check, true, () -> {
             List<Store.Profile> l = Store.profiles(this);
             Store.Profile t = null;
             for (Store.Profile x : l) if (x.name.equals("Meu Perfil de Capa")) t = x;
@@ -82,16 +83,21 @@ public class CapaActivity extends Ui.Screen {
             t.style = style; t.sens = sens.clone(); t.fireSize = fire[0];
             Store.save(this, l);
             toast("Salvo");
-        }));
+        }), Ui.full(this, 8, 0));
+
+        Ui.section(body, "Posição dos botões (HUD)");
         c = Ui.card(body);
-        c.addView(Ui.text(this, "HUD e posição do tiro: arraste. Deixe o botão de tiro sob o polegar direito, com espaço livre acima para a puxada.", 13, Color.WHITE));
-        c.addView(new Hud(this, style, fire[0]), new LinearLayout.LayoutParams(-1, Ui.dp(this, 210)));
-        c = Ui.card(body);
-        c.addView(Ui.text(this, "DPI: ative as Opções do desenvolvedor (7 toques em Número da versão) e ajuste \"Largura mínima\" em passos de 20 a 40 dp. Anote o valor original para voltar.", 13, Color.WHITE));
-        c.addView(Ui.button(this, "Abrir opções do desenvolvedor", () -> {
+        c.addView(Ui.text(this, "Arraste e reproduza no editor do jogo. Deixe espaço livre acima do tiro para a puxada.", 11, Ui.MUTED));
+        c.addView(new Hud(this, style, fire[0]), new LinearLayout.LayoutParams(-1, Ui.dp(this, 200)));
+
+        Ui.section(body, "Tela e treino");
+        Ui.item(body, R.drawable.ic_screen, "DPI (largura mínima)", "Opções do desenvolvedor. Ajuste de 20 a 40 dp e anote o original.", Ui.BLUE, () -> {
             try { startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)); }
             catch (android.content.ActivityNotFoundException e) { startActivity(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)); }
-        }));
-        body.addView(Ui.button(this, "Treinos de capa, mira e reflexo", () -> startActivity(new Intent(this, ToolsActivity.class))));
+        });
+        Ui.item(body, R.drawable.ic_swipe, "Treinar puxada", "Simulador próprio do app", Ui.RED,
+                () -> startActivity(new Intent(this, TrainActivity.class).putExtra("kind", 4)));
+        Ui.item(body, R.drawable.ic_moving, "Mira em alvo móvel", "Acompanhe e acerte", 0xFFB14DFF,
+                () -> startActivity(new Intent(this, TrainActivity.class).putExtra("kind", 5)));
     }
 }

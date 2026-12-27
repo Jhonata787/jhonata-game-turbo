@@ -12,7 +12,8 @@ public class SplashActivity extends Activity {
     private final Runnable next = () -> { startActivity(new Intent(this, MainActivity.class)); finish(); };
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (OverlayService.instance == null && Booster.active(this)) Booster.restore(this); // sessão anterior interrompida
+        if (OverlayService.instance == null && Booster.active(this) && !Store.p(this).getBoolean("panel_on", false))
+            Booster.restore(this); // sessão anterior interrompida
         FrameLayout f = new FrameLayout(this);
         f.addView(new Ui.Particles(this));
         LinearLayout c = Ui.column(this);
@@ -20,12 +21,13 @@ public class SplashActivity extends Activity {
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.foto);
         c.addView(logo, new LinearLayout.LayoutParams(Ui.dp(this, 180), Ui.dp(this, 180)));
-        TextView t = Ui.text(this, "JHÔNATA\nGAME TURBO BOOSTING", 24, Color.WHITE);
+        TextView t = Ui.bold(this, "JHÔNATA\nGAME TURBO BOOSTING", 24, Color.WHITE);
         t.setGravity(Gravity.CENTER);
         t.setShadowLayer(24, 0, 0, Ui.accent(this));
         c.addView(t);
         ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(1000);
+        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.accent(this)));
         c.addView(bar, new LinearLayout.LayoutParams(Ui.dp(this, 200), -2));
         f.addView(c);
         setContentView(f);

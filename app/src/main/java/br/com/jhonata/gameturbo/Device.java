@@ -26,6 +26,10 @@ final class Device {
         ActivityManager.MemoryInfo m = memory(c);
         return (int) (100 * (m.totalMem - m.availMem) / Math.max(1, m.totalMem));
     }
+    static String summary(Context c) {
+        float hz = c.getSystemService(android.hardware.display.DisplayManager.class).getDisplay(0).getRefreshRate();
+        return Build.MODEL + "  ·  Android " + Build.VERSION.RELEASE + "  ·  " + Math.round(hz) + " Hz";
+    }
     static String thermal(Context c) {
         String[] n = {"normal", "leve", "moderado", "severo", "crítico", "emergência", "desligamento"};
         int s = c.getSystemService(PowerManager.class).getCurrentThermalStatus();

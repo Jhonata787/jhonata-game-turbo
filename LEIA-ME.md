@@ -1,4 +1,4 @@
-# Jhônata Game Turbo Boosting 1.0.0 (Android 10+)
+# Jhônata Game Turbo Boosting (Android 10+)
 
 ## Gerar o APK e publicar atualizações
 1. Crie um repositório PÚBLICO no GitHub e envie o conteúdo desta pasta para o branch `main` (inclusive `.github`).
@@ -19,7 +19,7 @@ Guarde `CHAVE-SECRETA.txt` fora do repositório. Sem a mesma chave, o celular re
 | SYSTEM_ALERT_WINDOW | painel flutuante |
 | FOREGROUND_SERVICE, _SPECIAL_USE, _MEDIA_PROJECTION | manter painel e captura |
 | POST_NOTIFICATIONS | notificação com botão de encerrar |
-| PACKAGE_USAGE_STATS | fechar o painel ao sair do jogo |
+| PACKAGE_USAGE_STATS | recolher o painel ao sair do jogo |
 | ACCESS_NOTIFICATION_POLICY | não perturbe |
 | WRITE_SETTINGS | brilho |
 | INTERNET | consultar e baixar atualização no GitHub |
@@ -45,7 +45,8 @@ A internet é usada só para atualizar; o GitHub vê o IP do aparelho como em qu
 ### Roteiro no aparelho
 1. Biblioteca mostra o Free Fire no topo; INICIAR JOGO abre o jogo com o painel.
 2. Arrastar, abrir, minimizar, compacto, fechar.
-3. Sair do jogo: painel some em cerca de 6 a 8 s; brilho e Não perturbe voltam ao valor anterior.
+3. Sair do jogo: o painel recolhe e continua na tela. Só fecha pelo X (2 toques) ou pela notificação; aí brilho e Não perturbe voltam.
+3b. Partida de 30 min ou mais; girar a tela; trocar de app e voltar. Se sumir, copie o registro em Permissões.
 4. Captura e gravação aparecem na Galeria.
 5. Girar a tela com o painel aberto.
 6. Criar, editar, duplicar, excluir perfil; reabrir o app e conferir.

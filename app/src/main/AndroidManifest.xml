@@ -13,7 +13,7 @@
     <queries>
         <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
     </queries>
-    <application android:label="Jhônata Game Turbo" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="false">
+    <application android:name=".App" android:label="Jhônata Game Turbo" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="false">
         <activity android:name=".SplashActivity" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>

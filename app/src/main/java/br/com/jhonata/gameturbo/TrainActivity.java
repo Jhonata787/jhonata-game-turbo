@@ -44,7 +44,10 @@ public class TrainActivity extends Activity {
         @Override protected void onDetachedFromWindow() { removeCallbacks(go); super.onDetachedFromWindow(); }
 
         @Override protected void onDraw(Canvas c) {
-            c.drawColor(kind == 2 && running && !waiting ? 0xFF0A5A2A : Color.BLACK);
+            c.drawColor(kind == 2 && running && !waiting ? 0xFF0A5A2A : Ui.BG);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1); p.setColor(0x14FFFFFF);
+            for (int gx = 0; gx < getWidth(); gx += Ui.dp(getContext(), 40)) c.drawLine(gx, 0, gx, getHeight(), p);
+            for (int gy = 0; gy < getHeight(); gy += Ui.dp(getContext(), 40)) c.drawLine(0, gy, getWidth(), gy, p);
             long t = running ? now() - start : total;
             if (running && kind == 1 && t >= 10000) { running = false; total = 10000; best(hits, false); msg = hits + " toques (" + hits / 10f + "/s)"; }
             if (running && kind == 7 && t >= 60000) { running = false; total = 60000; best(points, false); msg = points + " pontos"; }

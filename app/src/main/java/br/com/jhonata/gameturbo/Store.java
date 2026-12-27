@@ -14,9 +14,10 @@ final class Store {
 
     static final class Profile {
         String name; int style, mode, brightness, volume, fireSize; boolean dnd; int[] sens;
+        int avatar, color; String photo = ""; // campos novos: ausentes em perfis antigos
         static Profile of(String name, int style, int mode) {
             Profile x = new Profile();
-            x.name = name; x.style = style; x.mode = mode;
+            x.name = name; x.style = style; x.mode = mode; x.avatar = style; x.color = mode;
             x.sens = Logic.sensitivity(style); x.fireSize = Logic.fireButtonPercent(style);
             x.dnd = mode == 2; x.brightness = mode == 3 ? 35 : mode == 0 ? -1 : 75; x.volume = -1; // -1 = não mexer
             return x;
@@ -25,13 +26,15 @@ final class Store {
             JSONArray s = new JSONArray();
             for (int v : sens) s.put(v);
             return new JSONObject().put("n", name).put("s", style).put("m", mode).put("b", brightness)
-                    .put("v", volume).put("f", fireSize).put("d", dnd).put("x", s);
+                    .put("v", volume).put("f", fireSize).put("d", dnd).put("x", s)
+                    .put("a", avatar).put("c", color).put("p", photo);
         }
         static Profile from(JSONObject o) throws JSONException {
             Profile x = of(o.getString("n"), o.getInt("s"), o.getInt("m"));
             x.brightness = o.getInt("b"); x.volume = o.getInt("v"); x.fireSize = o.getInt("f"); x.dnd = o.getBoolean("d");
             JSONArray s = o.getJSONArray("x");
             for (int i = 0; i < x.sens.length && i < s.length(); i++) x.sens[i] = s.getInt(i);
+            x.avatar = o.optInt("a", x.style); x.color = o.optInt("c", x.mode); x.photo = o.optString("p", "");
             return x;
         }
     }
