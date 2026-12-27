@@ -55,6 +55,7 @@ public class OverlayService extends Service {
         Store.p(this).edit().putBoolean("panel_on", true).putString("panel_game", game).apply();
         closing = false; instance = this; foreground = game; lastQuery = System.currentTimeMillis();
         attach();
+        Revive.schedule(this, Revive.PERIOD);
         h.removeCallbacks(tick); h.post(tick);
         return START_STICKY;
     }
@@ -378,10 +379,16 @@ public class OverlayService extends Service {
         closing = true;
         Store.p(this).edit().putBoolean("panel_on", false).apply();
         Diag.log(this, why);
+        Revive.cancel(this);
         stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf();
     }
 
+    /** App removido dos recentes: alguns aparelhos matam o serviço junto. */
+    @Override public void onTaskRemoved(Intent i) {
+        if (Store.p(this).getBoolean("panel_on", false)) Revive.schedule(this, 3000);
+        super.onTaskRemoved(i);
+    }
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         h.post(this::render); // rotação: redimensiona e traz para dentro da tela
