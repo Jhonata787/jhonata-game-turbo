@@ -1,0 +1,27 @@
+plugins { id "com.android.application" }
+android {
+    namespace "br.com.jhonata.gameturbo"
+    compileSdk 34
+    defaultConfig {
+        applicationId "br.com.jhonata.gameturbo"
+        minSdk 29
+        targetSdk 34
+        versionCode ((System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer)
+        versionName "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "1")
+        buildConfigField "String", "REPO", "\"${System.getenv("GITHUB_REPOSITORY") ?: ""}\""
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            def ks = System.getenv("KEYSTORE_FILE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias "jgt"
+                keyPassword System.getenv("KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17; encoding "UTF-8" }
+}
